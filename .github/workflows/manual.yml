@@ -16,4 +16,4 @@ jobs:
         run: date
 
       - name: Finish
-        run: echo "Workflow completed successfully"
+        run: echo "Workflow completed successfully testing manual trigger."
