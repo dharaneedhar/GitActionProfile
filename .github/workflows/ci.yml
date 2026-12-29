@@ -40,5 +40,5 @@ jobs:
         run: git --version
 
       # Step 6: Print a success message
-      - name: Pipeline completed
-        run: echo "My first CI pipeline completed successfully"
+      - name: Hello world
+        run: echo "Hello from my feature branch!"
