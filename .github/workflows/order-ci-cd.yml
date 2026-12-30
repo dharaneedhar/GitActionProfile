@@ -1,0 +1,45 @@
+
+name: Build and Deploy Order to Minikube
+
+on:
+  push:
+    branches:
+      - feature-v1-workflow
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Verify Minikube
+        shell: pwsh
+        run: |
+          minikube status
+          kubectl get nodes
+          helm version
+
+      - name: Build image in Minikube
+        shell: pwsh
+        run: |
+          minikube image build -t order-service:latest ./order-service
+
+      - name: Validate Helm chart
+        shell: pwsh
+        run: |
+          helm lint ./order-service-chart
+
+      - name: Deploy Order application
+        shell: pwsh
+        run: |
+          helm upgrade --install order-service ./order-service-chart
+
+      - name: Verify deployment
+        shell: pwsh
+        run: |
+          kubectl get deployments
+          kubectl get pods
+          kubectl get services
