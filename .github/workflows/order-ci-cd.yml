@@ -15,31 +15,33 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      
       - name: Verify Minikube
-        shell: pwsh
+        shell: powershell
         run: |
           minikube status
           kubectl get nodes
           helm version
 
       - name: Build image in Minikube
-        shell: pwsh
+        shell: powershell
         run: |
           minikube image build -t order-service:latest ./order-service
 
       - name: Validate Helm chart
-        shell: pwsh
+        shell: powershell
         run: |
           helm lint ./order-service-chart
 
       - name: Deploy Order application
-        shell: pwsh
+        shell: powershell
         run: |
           helm upgrade --install order-service ./order-service-chart
 
       - name: Verify deployment
-        shell: pwsh
+        shell: powershell
         run: |
           kubectl get deployments
           kubectl get pods
           kubectl get services
+
