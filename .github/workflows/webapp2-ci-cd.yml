@@ -1,0 +1,75 @@
+
+name: Build and Deploy WebApp2 to Minikube
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'WebApp2/**'
+      - 'webapp2-chart/**'
+      - '.github/workflows/webapp2-ci-cd.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      # 1. Checkout repository
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Verify tools and Kubernetes cluster
+      - name: Verify Minikube
+        shell: powershell
+        run: |
+          minikube status
+          kubectl config current-context
+          kubectl get nodes
+          helm version
+
+      # 3. Create namespace if it doesn't exist
+      - name: Create namespace
+        shell: powershell
+        run: |
+          kubectl create namespace webapps --dry-run=client -o yaml | kubectl apply -f -
+
+      # 4. Build image directly in Minikube
+      - name: Build WebApp2 image
+        shell: powershell
+        run: |
+          minikube image build -t webapp2:latest ./WebApp2/src
+
+      # 5. Validate Helm chart
+      - name: Validate Helm chart
+        shell: powershell
+        run: |
+          helm lint ./webapp2-chart
+          helm template webapp2 ./webapp2-chart --namespace webapps
+
+      # 6. Deploy or upgrade using Helm
+      - name: Deploy WebApp2
+        shell: powershell
+        run: |
+          helm upgrade --install webapp2 ./webapp2-chart `
+            --namespace webapps `
+            --wait `
+            --timeout 180s
+
+      # 7. Verify rollout and resources
+      - name: Verify deployment
+        shell: powershell
+        run: |
+          kubectl rollout status deployment/webapp2 -n webapps --timeout=120s
+          kubectl get deployments,pods,services -n webapps
+          helm status webapp2 -n webapps
+
+      # 8. Display access command
+      - name: Show application URL
+        shell: powershell
+        run: |
+          minikube service webapp2-service -n webapps --url

@@ -1,0 +1,66 @@
+
+name: WebApp1 CI-CD with Helm
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'WebApp1/**'
+      - 'webapp1-chart/**'
+      - '.github/workflows/webapp1-ci-cd.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Verify tools and Minikube
+        shell: powershell
+        run: |
+          minikube status
+          kubectl get nodes
+          helm version
+
+      - name: Create namespace
+        shell: powershell
+        run: |
+          kubectl create namespace webapps --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Build WebApp1 image
+        shell: powershell
+        run: |
+          minikube image build -t webapp1:latest ./WebApp1/src
+
+      - name: Validate Helm chart
+        shell: powershell
+        run: |
+          helm lint ./webapp1-chart
+          helm template webapp1 ./webapp1-chart --namespace webapps
+
+      - name: Deploy WebApp1
+        shell: powershell
+        run: |
+          helm upgrade --install webapp1 ./webapp1-chart `
+            --namespace webapps `
+            --wait `
+            --timeout 180s
+
+      - name: Verify WebApp1
+        shell: powershell
+        run: |
+          kubectl rollout status deployment/webapp1 -n webapps --timeout=120s
+          kubectl get deployments,pods,services -n webapps
+          helm status webapp1 -n webapps
+
+      - name: Show WebApp1 access command
+        shell: powershell
+        run: |
+          minikube service webapp1-service -n webapps --url
