@@ -55,7 +55,7 @@ jobs:
       - name: Deploy WebApp2
         shell: powershell
         run: |
-          helm upgrade --install webapp2 ./webapp2-chart `
+          helm upgrade --install webapp2 ./WebApp2/webapp2-chart `
             --namespace webapps `
             --wait `
             --timeout 180s
