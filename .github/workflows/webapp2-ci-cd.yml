@@ -48,8 +48,8 @@ jobs:
       - name: Validate Helm chart
         shell: powershell
         run: |
-          helm lint ./webapp2-chart
-          helm template webapp2 ./webapp2-chart --namespace webapps
+          helm lint ./WebApp2/webapp2-chart
+          helm template webapp2 ./WebApp2/webapp2-chart --namespace webapps
 
       # 6. Deploy or upgrade using Helm
       - name: Deploy WebApp2

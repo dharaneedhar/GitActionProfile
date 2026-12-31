@@ -43,12 +43,12 @@ jobs:
         shell: powershell
         run: |
           helm lint ./webapp1-chart
-          helm template webapp1 ./webapp1-chart --namespace webapps
+          helm template webapp1 ./WebApp1/webapp1-chart --namespace webapps
 
       - name: Deploy WebApp1
         shell: powershell
         run: |
-          helm upgrade --install webapp1 ./webapp1-chart `
+          helm upgrade --install webapp1 ./WebApp1/webapp1-chart `
             --namespace webapps `
             --wait `
             --timeout 180s
